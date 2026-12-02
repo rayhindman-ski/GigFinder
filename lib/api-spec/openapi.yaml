@@ -252,7 +252,7 @@ components:
         offerType: { type: string, enum: [all, permanent, contract], default: all }
     Source:
       type: object
-      required: [id, name, domain, url, description, countries, category, color, initials, liveSupported]
+      required: [id, name, domain, url, description, countries, category, color, initials, liveSupported, adapter, accessNote, accessState]
       properties:
         id: { type: string }
         name: { type: string }
@@ -264,13 +264,16 @@ components:
         color: { type: string }
         initials: { type: string }
         liveSupported: { type: boolean }
+        adapter: { type: string }
+        accessNote: { type: string }
+        accessState: { type: string, enum: [ready, restricted, setup_required] }
     SourceResult:
       type: object
       required: [sourceId, count, status, message, searchUrl, checkedAt, countScope]
       properties:
         sourceId: { type: string }
         count: { type: [integer, "null"] }
-        status: { type: string, enum: [live, unavailable, direct] }
+        status: { type: string, enum: [live, unavailable, direct, blocked] }
         message: { type: string }
         searchUrl: { type: string }
         checkedAt: { type: [string, "null"] }

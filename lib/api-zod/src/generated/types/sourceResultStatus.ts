@@ -13,4 +13,5 @@ export const SourceResultStatus = {
   live: 'live',
   unavailable: 'unavailable',
   direct: 'direct',
+  blocked: 'blocked',
 } as const;

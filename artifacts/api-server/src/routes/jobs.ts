@@ -2,6 +2,8 @@ import { Router, type IRouter } from "express";
 import { GetSourcesResponse, ScanSourcesBody, ScanSourcesResponse } from "@workspace/api-zod";
 import { sources, searchUrl } from "../lib/job-sources";
 import { loadFeed, matches, type Job } from "../lib/job-feeds";
+import { loadPageSearch, pageSourceIds } from "../lib/job-scrapers";
+import { PageAccessError } from "../lib/job-page-client";
 
 const router: IRouter = Router();
 
@@ -33,22 +35,22 @@ router.post("/scan", async (req, res): Promise<void> => {
     const results = await Promise.all(sources.map(async source => {
       const common = { sourceId: source.id, searchUrl: searchUrl(source, filters) };
       if (!source.liveSupported) return {
-        ...common, count: null, status: "direct" as const, checkedAt: null,
+        ...common, count: null, status: source.accessState === "restricted" ? "blocked" as const : "direct" as const, checkedAt: null,
         countScope: "Not measured",
-        message: "Live counts require an approved data connection. Open the source to run this search; confirm filters on the destination.",
+        message: source.accessNote,
       };
       try {
-        const feed = await loadFeed(source.id);
+        const feed = pageSourceIds.has(source.id) ? await loadPageSearch(source.id, filters) : await loadFeed(source.id);
         const jobs = feed.jobs.filter(job => matches(job, filters));
         matchedJobs.push(...jobs);
         return {
           ...common, count: jobs.length, status: "live" as const,
           checkedAt: feed.fetchedAt, countScope: feed.scope,
-          message: "Observed matches in the available public feed, not the source's entire inventory.",
+          message: `Observed matches using ${source.adapter}; not the source's entire inventory.`,
         };
       } catch (error) {
         return {
-          ...common, count: null, status: "unavailable" as const, checkedAt: null,
+          ...common, count: null, status: error instanceof PageAccessError ? "blocked" as const : "unavailable" as const, checkedAt: null,
           countScope: "Not measured",
           message: error instanceof Error ? error.message : "Public feed could not be reached. Try the direct search.",
         };
@@ -71,7 +73,7 @@ router.post("/scan", async (req, res): Promise<void> => {
       filters, scannedAt: new Date().toISOString(), sources: results,
       jobs: shownJobs, totalMatches: matchedJobs.length,
       liveSources: results.filter(r => r.status === "live").length,
-      notice: "Counts cover matching records in available public feeds only, not all jobs on all 25 sites. Unknown counts are not zero. Cities match advertised location text; regional remote roles are not inferred as city matches. Full-time is not assumed permanent. Feeds are cached (Remotive: 6h, others: 1h); publisher delays apply. Up to 200 matching jobs are shown. Directory is curated, not a traffic ranking.",
+      notice: "Counts cover observed records from 3 public feeds and up to 2 search pages each on Reed, jobs.ch and jobup.ch, not every job on all 25 sites. Unknown or restricted counts are not zero. Each source explains its specific access requirement. No automatic account creation or logged-in browser agent is configured. City filters match advertised location text, not inferred remote eligibility. Full-time is not assumed permanent. Search pages cache for 15m; feeds: Remotive 6h, others 1h. Up to 200 matching jobs are shown.",
     }));
   } finally {
     activeScans--;

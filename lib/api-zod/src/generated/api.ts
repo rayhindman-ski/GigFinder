@@ -196,7 +196,10 @@ export const GetSourcesResponseItem = zod.object({
   "category": zod.string(),
   "color": zod.string(),
   "initials": zod.string(),
-  "liveSupported": zod.boolean()
+  "liveSupported": zod.boolean(),
+  "adapter": zod.string(),
+  "accessNote": zod.string(),
+  "accessState": zod.enum(['ready', 'restricted', 'setup_required'])
 })
 export const GetSourcesResponse = zod.array(GetSourcesResponseItem)
 
@@ -244,7 +247,7 @@ export const ScanSourcesResponse = zod.object({
   "sources": zod.array(zod.object({
   "sourceId": zod.string(),
   "count": zod.number().int().nullable(),
-  "status": zod.enum(['live', 'unavailable', 'direct']),
+  "status": zod.enum(['live', 'unavailable', 'direct', 'blocked']),
   "message": zod.string(),
   "searchUrl": zod.string(),
   "checkedAt": zod.string().nullable(),

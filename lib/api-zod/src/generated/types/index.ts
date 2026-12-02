@@ -26,5 +26,6 @@ export * from './scanResult';
 export * from './searchFilters';
 export * from './searchFiltersOfferType';
 export * from './source';
+export * from './sourceAccessState';
 export * from './sourceResult';
 export * from './sourceResultStatus';

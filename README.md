@@ -6,6 +6,7 @@ A job-discovery workspace for Western Europe: compare 25 curated job boards, fil
 
 - A directory of 25 established generalist, national, specialist and remote job boards.
 - Server-side searches of the public Arbeitnow, Remotive and Jobicy feeds.
+- Site-specific public-page scrapers for Reed, jobs.ch, and jobup.ch, with per-query caching and robots-policy checks.
 - Observed matching counts by source, with unavailable counts kept distinct from zero.
 - Direct-search links for boards without approved data access.
 - Saved jobs and source searches stored in the current browser.
@@ -28,7 +29,11 @@ The app uses one creator-connected Drive, not a different Drive per visitor. Do 
 
 ## Coverage and interpretation
 
-This is a curated directory, **not an audited traffic ranking**. The app does not claim to scrape all 25 boards. The other 22 need approved provider access before their live counts can be measured.
+This is a curated directory, **not an audited traffic ranking**. Six sources have working adapters: three feeds and three custom public-page scrapers. The other nineteen have individual access notes explaining observed security blocks, crawler restrictions, browser/consent requirements, or missing API setup. They are not falsely reported as zero matches. No automatic personal-account creation, credential storage, or logged-in browser agent is configured.
+
+Reed, jobs.ch and jobup.ch can be searched without creating an account. Each scraper checks current crawler rules, serializes requests per host, observes at least a two-second interval (or a longer advertised crawl delay), stops at access/security gates, restricts redirects to the same approved host, and reads at most two result pages. Search results cache for fifteen minutes by source and **all filters**; failures cache for five minutes. Page-schema changes are errors, not empty successful counts. Cached page listings remain available for CV comparison for two hours; full descriptions are fetched from the original detail page on demand. If full requirements cannot be retrieved, comparison fails explicitly instead of inventing an assessment from card metadata.
+
+An email address alone is not a reusable login session or developer API access. Account verification, consent, CAPTCHAs and MFA may require the owner. Personal accounts do not override a site's automated-access restrictions. Use a provider-approved API or authorized browser integration where required.
 
 Feed counts describe the records actually retrieved, not a source's entire inventory. Arbeitnow uses its latest public page; Jobicy uses its latest 100 records in its seven-day window. Remotive and Jobicy records are restricted to advertised European or worldwide eligibility. All listings link back to their original source.
 

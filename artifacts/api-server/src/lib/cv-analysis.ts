@@ -133,11 +133,11 @@ export async function assessRole(userId: string, sessionId: string, jobId: strin
   }
   const request = limitedWork(userId, async () => {
     let detail: Awaited<ReturnType<typeof findJobForAssessment>>;
-    try { detail = await findJobForAssessment(jobId); } catch {
-      throw new CvError(502, "The job feed could not be read. Please retry shortly.");
+    try { detail = await findJobForAssessment(jobId); } catch (error) {
+      throw new CvError(502, error instanceof Error ? error.message : "The source's job description could not be read. Please retry shortly.");
     }
-    if (!detail) throw new CvError(404, "This role is no longer in the available feed. Run a fresh job scan and select a current role.");
-    const { job, description, truncated } = detail;
+    if (!detail) throw new CvError(404, "This role is no longer in the available source cache. Run a fresh job scan and select a current role.");
+    const { job, description, truncated, scope } = detail;
     const fit = await completion(`Compare the selected CV with this role using the supplied source description,
 not general assumptions about its title. Consider only professional requirements.
 Return {"alignment":"strong|partial|limited|insufficient","summary":"specific comparison",
@@ -152,7 +152,7 @@ ROLE_DATA=${JSON.stringify({ title: job.title, company: job.company, location: j
     fit.strengths = fit.strengths.filter(item => hasEvidence(session.text, item.evidence));
     const data = AssessRoleResponse.parse({
       cvSessionId: sessionId, jobId, title: job.title, company: job.company, url: job.url, fit,
-      limitation: `Based on the selected CV snapshot and the public-feed description, not the employer's full recruitment criteria.${truncated ? " The source description exceeded 40,000 characters and was shortened." : ""}${description.length < 200 ? " The available role description is short; confidence is limited." : ""} Missing CV evidence does not mean missing ability. AI advice can be wrong; verify before applying.`,
+      limitation: `Based on the selected CV snapshot and ${scope}, not the employer's full recruitment criteria.${truncated ? " The source description exceeded 40,000 characters and was shortened." : ""}${description.length < 200 ? " The available role description is short; confidence is limited." : ""} Missing CV evidence does not mean missing ability. AI advice can be wrong; verify before applying.`,
       assessedAt: new Date().toISOString(),
     });
     // Do not resurrect a snapshot that expired during an upstream request.

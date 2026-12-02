@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { SourceAccessState } from './sourceAccessState';
 
 export interface Source {
   id: string;
@@ -17,4 +18,7 @@ export interface Source {
   color: string;
   initials: string;
   liveSupported: boolean;
+  adapter: string;
+  accessNote: string;
+  accessState: SourceAccessState;
 }

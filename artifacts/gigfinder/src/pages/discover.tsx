@@ -59,7 +59,7 @@ export default function Discover() {
       <aside className="lg:sticky lg:top-24 lg:self-start">
         <form onSubmit={submit} className="rounded-3xl bg-secondary p-5 text-secondary-foreground" data-testid="form-filters">
           <h2 className="font-display text-2xl font-extrabold leading-tight">Where's your<br />next role?</h2>
-          <p className="mt-1 text-sm opacity-70">Scan live public feeds and line up direct searches on 25 curated boards.</p>
+          <p className="mt-1 text-sm opacity-70">Search public feeds and site-specific scrapers across a 25-board directory.</p>
           <div className="mt-5">
             <span className="font-mono text-[11px] uppercase tracking-wider opacity-60">Offer type</span>
             <div className="relative mt-1.5 grid grid-cols-3 rounded-xl bg-background/10 p-1">
@@ -79,7 +79,7 @@ export default function Discover() {
           </div>
           <button type="submit" disabled={isPending} data-testid="button-search"
             className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 font-medium text-primary-foreground transition-transform hover:-translate-y-0.5 disabled:opacity-60">
-            <Search className={cn('h-4 w-4', isPending && 'animate-spin')} /> {isPending ? 'Scanning feeds…' : 'Search'}
+            <Search className={cn('h-4 w-4', isPending && 'animate-spin')} /> {isPending ? 'Searching sources…' : 'Search'}
           </button>
           <button type="button" onClick={() => setDraft(emptyDraft)} data-testid="button-reset"
             className="mt-2 flex w-full items-center justify-center gap-1.5 py-1.5 text-xs opacity-60 hover:opacity-100">
@@ -105,8 +105,8 @@ export default function Discover() {
 
         {/* Stats */}
         <div className="rise grid grid-cols-2 gap-3 md:grid-cols-4">
-          <Stat label="Observed matches" testId="stat-total" value={result && !isPending ? result.totalMatches.toLocaleString() : null} loading={isPending} note="in public feeds" accent />
-          <Stat label="Live coverage" testId="stat-live" value={result && !isPending ? `${result.liveSources} / ${result.sources.length}` : null} loading={isPending} note="sources with feed counts" />
+          <Stat label="Observed matches" testId="stat-total" value={result && !isPending ? result.totalMatches.toLocaleString() : null} loading={isPending} note="in retrieved records" accent />
+          <Stat label="Live coverage" testId="stat-live" value={result && !isPending ? `${result.liveSources} / ${result.sources.length}` : null} loading={isPending} note="sources with measured counts" />
           <Stat label="Job cards returned" testId="stat-returned" value={result && !isPending ? result.jobs.length.toLocaleString() : null} loading={isPending} note="up to 200 per scan" />
           <Stat label="Scanned" testId="stat-scanned" value={result && !isPending ? new Date(result.scannedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null} loading={isPending} note={result ? new Date(result.scannedAt).toLocaleString() : 'awaiting first scan'} />
         </div>
@@ -126,7 +126,7 @@ export default function Discover() {
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
               <h2 className="font-display text-2xl font-extrabold">Where the matches are</h2>
-              <p className="text-sm text-muted-foreground">Observed matches per live public feed — a sample of each feed, not a board's full inventory.</p>
+              <p className="text-sm text-muted-foreground">Observed matches from feeds and search pages — retrieved samples, not each board's full inventory.</p>
             </div>
           </div>
           {isPending ? (
@@ -134,7 +134,7 @@ export default function Discover() {
           ) : !result ? (
             <p className="mt-6 rounded-xl bg-muted/60 p-6 text-center text-sm text-muted-foreground">No scan results yet. Press Search to count observed matches.</p>
           ) : chartData.length === 0 ? (
-            <p className="mt-6 rounded-xl bg-muted/60 p-6 text-center text-sm text-muted-foreground">No live feed returned a numeric count for this scan.</p>
+            <p className="mt-6 rounded-xl bg-muted/60 p-6 text-center text-sm text-muted-foreground">No source returned a verified numeric count for this scan.</p>
           ) : (
             <div className="mt-4" style={{ height: Math.max(140, chartData.length * 52) }} data-testid="chart-source-counts">
               <ResponsiveContainer width="100%" height="100%">
@@ -168,11 +168,15 @@ export default function Discover() {
                 {unknown.map((r) => {
                   const s = byId.get(r.sourceId); const st = statusLabel(r);
                   return (
-                    <li key={r.sourceId} className="flex items-center gap-3 rounded-xl border border-dashed p-2.5" data-testid={`row-unknown-${r.sourceId}`}>
+                    <li key={r.sourceId} className="flex items-start gap-3 rounded-xl border border-dashed p-2.5" data-testid={`row-unknown-${r.sourceId}`}>
                       <SourceMark source={s} size={28} />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2"><span className="truncate text-sm font-medium">{s?.name ?? r.sourceId}</span><span className={cn('rounded-full px-1.5 font-mono text-[9px] uppercase', st.cls)}>{st.text}</span></div>
-                        <div className="truncate text-xs text-muted-foreground" title={r.message}>{r.message}</div>
+                        <details className="mt-1 text-xs text-muted-foreground">
+                          <summary className="cursor-pointer">Why listings are unavailable</summary>
+                          <p className="mt-1 whitespace-normal">{r.message}</p>
+                          {s?.adapter && <p className="mt-1 font-medium">{s.adapter}</p>}
+                        </details>
                       </div>
                       <a href={r.searchUrl} target="_blank" rel="noreferrer" data-testid={`link-direct-${r.sourceId}`} className="grid h-8 w-8 shrink-0 place-items-center rounded-full border hover:border-primary hover:text-primary" aria-label={`Search on ${s?.name ?? r.sourceId}`}>
                         <ExternalLink className="h-3.5 w-3.5" />
@@ -200,7 +204,7 @@ export default function Discover() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="font-display text-2xl font-extrabold">Live listings</h2>
-              <p className="text-sm text-muted-foreground">Records from public feeds. Heart a role to keep it for follow-up.</p>
+              <p className="text-sm text-muted-foreground">Real records from available sources. Heart a role to keep it for follow-up.</p>
             </div>
             {result && !isPending && result.jobs.length > 0 && (
               <div className="flex flex-wrap gap-1.5" data-testid="group-source-filter">
@@ -220,9 +224,9 @@ export default function Discover() {
             {isPending ? (
               [0, 1, 2].map((i) => <Skeleton key={i} className="h-40 rounded-2xl" />)
             ) : !result ? (
-              <Empty title={error ? 'No results to show yet' : 'Preparing your first scan'} body="Listings appear here only after a scan returns live public feed records." />
+              <Empty title={error ? 'No results to show yet' : 'Preparing your first scan'} body="Listings appear here after a source returns verified job records." />
             ) : jobs.length === 0 ? (
-              <Empty title="No live listings for these filters" body="Try a broader title or drop the city. Boards without public feeds may still have matches — use their direct search links above." />
+              <Empty title="No live listings for these filters" body="Try a broader title or drop the city. Sources awaiting approved access may still have matches — see the specific access details and search links above." />
             ) : (
               <AnimatePresence mode="popLayout">
                 {jobs.map((j, i) => (

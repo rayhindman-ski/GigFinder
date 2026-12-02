@@ -1,3 +1,5 @@
+import { accessProfiles } from "./job-access";
+
 export interface JobSource {
   id: string;
   name: string;
@@ -9,6 +11,9 @@ export interface JobSource {
   color: string;
   initials: string;
   liveSupported: boolean;
+  adapter: string;
+  accessState: "ready" | "restricted" | "setup_required";
+  accessNote: string;
 }
 
 type Definition = [string, string, string, string[], string, string, string];
@@ -45,7 +50,8 @@ export const sources: JobSource[] = definitions.map(
     id, name, domain, countries, category, color, description,
     url: `https://${domain}`,
     initials: name === "LinkedIn" ? "in" : name.split(/[\s.-]/).map(p => p[0]).join("").slice(0, 2).toUpperCase(),
-    liveSupported: ["arbeitnow", "remotive", "jobicy"].includes(id),
+    liveSupported: accessProfiles[id]?.accessState === "ready",
+    ...accessProfiles[id]!,
   }),
 );
 
@@ -58,8 +64,7 @@ export interface Filters {
 
 /** Use native query fields where available; unsupported terms remain visible keywords. */
 export function searchUrl(source: JobSource, filters: Filters): string {
-  const term = [filters.title, filters.industry,
-    filters.offerType && filters.offerType !== "all" ? filters.offerType : ""].filter(Boolean).join(" ");
+  const term = [filters.title, filters.industry].filter(Boolean).join(" ");
   const city = filters.city ?? "";
   const combined = [term, city].filter(Boolean).join(" ");
   const paths: Record<string, [string, Record<string, string>]> = {
@@ -67,7 +72,10 @@ export function searchUrl(source: JobSource, filters: Filters): string {
     indeed: ["https://www.indeed.com/jobs", { q: term, l: city }],
     glassdoor: ["https://www.glassdoor.com/Job/jobs.htm", { "sc.keyword": combined }],
     stepstone: ["https://www.stepstone.de/jobs", { searchTerm: term, location: city }],
-    reed: ["https://www.reed.co.uk/jobs", { keywords: term, location: city }],
+    reed: ["https://www.reed.co.uk/jobs", {
+      keywords: term, location: city,
+      ...(filters.offerType === "permanent" ? { perm: "true" } : filters.offerType === "contract" ? { contract: "true" } : {}),
+    }],
     totaljobs: ["https://www.totaljobs.com/jobs", { Keywords: term, Location: city }],
     cvlibrary: ["https://www.cv-library.co.uk/search-jobs", { keywords: term, geo_location: city }],
     monster: ["https://www.monster.com/jobs/search", { q: term, where: city }],

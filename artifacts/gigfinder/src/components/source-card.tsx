@@ -8,9 +8,10 @@ import { SourceMark, timeAgo } from './bits';
 
 export function statusLabel(r?: SourceResult) {
   if (!r) return { text: 'not scanned', cls: 'bg-muted text-muted-foreground' };
-  if (r.status === 'live' && r.count !== null) return { text: 'live feed', cls: 'bg-[#61A9BD]/15 text-[hsl(196_45%_26%)] dark:text-[#9fd0dd]' };
+  if (r.status === 'live' && r.count !== null) return { text: 'live results', cls: 'bg-[#61A9BD]/15 text-[hsl(196_45%_26%)] dark:text-[#9fd0dd]' };
+  if (r.status === 'blocked') return { text: 'access restricted', cls: 'bg-destructive/10 text-destructive' };
   if (r.status === 'unavailable') return { text: 'unavailable', cls: 'bg-destructive/10 text-destructive' };
-  return { text: 'direct search', cls: 'bg-primary/10 text-primary' };
+  return { text: 'setup needed', cls: 'bg-primary/10 text-primary' };
 }
 
 export function SourceCard({ source, result, scan, onShowJobs, index = 0 }: {
@@ -46,6 +47,7 @@ export function SourceCard({ source, result, scan, onShowJobs, index = 0 }: {
         </div>
       </div>
       <p className="mt-3 text-sm text-muted-foreground">{source.description}</p>
+      <p className="mt-2 text-xs font-medium" data-testid={`text-adapter-${source.id}`}>{source.adapter}</p>
       <div className="mt-3 flex flex-wrap gap-1">
         {source.countries.map((c) => <span key={c} className="rounded border px-1.5 py-0.5 font-mono text-[10px]">{c}</span>)}
       </div>
@@ -68,7 +70,7 @@ export function SourceCard({ source, result, scan, onShowJobs, index = 0 }: {
           )
         ) : (
           <p className="text-xs text-muted-foreground">
-            {source.liveSupported ? 'Public feed supported. Run a scan to see observed matches.' : 'No public feed access. Use the direct search link on the board itself.'}
+            {source.accessNote}
           </p>
         )}
         {result?.checkedAt && <p className="mt-1 font-mono text-[10px] text-muted-foreground">checked {timeAgo(result.checkedAt)}</p>}

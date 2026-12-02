@@ -1,5 +1,6 @@
 import { logger } from "./logger";
 import type { Filters } from "./job-sources";
+import { getScrapedJobDetail, pageSourceIds } from "./job-scrapers";
 
 export interface Job {
   id: string;
@@ -78,12 +79,13 @@ function normalize(row: RecordValue, sourceId: string): Job | null {
 }
 
 export async function findJobForAssessment(jobId: string) {
+  if ([...pageSourceIds].some(id => jobId.startsWith(`${id}-`))) return getScrapedJobDetail(jobId);
   const sourceId = ["arbeitnow", "remotive", "jobicy"].find(id => jobId.startsWith(`${id}-`));
   if (!sourceId) return null;
   const feed = await loadFeed(sourceId);
   const job = feed.jobs.find(item => item.id === jobId);
   const detail = fullDescriptions.get(jobId);
-  return job && detail ? { job, ...detail } : null;
+  return job && detail ? { job, ...detail, scope: "the public-feed description" } : null;
 }
 
 async function getJson(url: string): Promise<RecordValue> {

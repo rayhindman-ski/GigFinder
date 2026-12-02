@@ -31,8 +31,8 @@ export default function Sources() {
         </div>
         <div className="rounded-3xl bg-secondary p-5 text-secondary-foreground">
           <h2 className="font-mono text-[11px] uppercase tracking-wider opacity-60">How coverage works</h2>
-          <p className="mt-2 text-sm"><b className="text-[#8cc6d6]">{q.data ? liveCount : '—'} boards</b> expose a public feed we can read live; counts are observed matches in that feed, not the board's full inventory.</p>
-          <p className="mt-2 text-sm"><b className="text-primary">{q.data ? total - liveCount : '—'} boards</b> restrict API access. We never guess their numbers — you get a direct search link with your filters instead.</p>
+          <p className="mt-2 text-sm"><b className="text-[#8cc6d6]">{q.data ? liveCount : '—'} boards</b> have working public-feed or site-specific page adapters. Counts cover retrieved records, not the board's full inventory.</p>
+          <p className="mt-2 text-sm"><b className="text-primary">{q.data ? total - liveCount : '—'} boards</b> still need approved access, browser setup, or human authorization. Each card explains its specific blocker. No automated account creation or login agent is configured.</p>
         </div>
       </header>
 
@@ -41,7 +41,7 @@ export default function Sources() {
           {(['all', 'live', 'direct'] as Tab[]).map((t) => (
             <button key={t} onClick={() => setTab(t)} data-testid={`button-tab-${t}`}
               className={cn('rounded-full px-4 py-1.5 text-sm font-medium capitalize transition-colors', tab === t ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground')}>
-              {t === 'direct' ? 'Direct search' : t === 'live' ? 'Live feeds' : 'All'}
+              {t === 'direct' ? 'Needs access / setup' : t === 'live' ? 'Active adapters' : 'All'}
             </button>
           ))}
         </div>

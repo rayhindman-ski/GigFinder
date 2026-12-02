@@ -127,6 +127,15 @@ export interface SearchFilters {
   offerType?: SearchFiltersOfferType;
 }
 
+export type SourceAccessState = typeof SourceAccessState[keyof typeof SourceAccessState];
+
+
+export const SourceAccessState = {
+  ready: 'ready',
+  restricted: 'restricted',
+  setup_required: 'setup_required',
+} as const;
+
 export interface Source {
   id: string;
   name: string;
@@ -138,6 +147,9 @@ export interface Source {
   color: string;
   initials: string;
   liveSupported: boolean;
+  adapter: string;
+  accessNote: string;
+  accessState: SourceAccessState;
 }
 
 export type SourceResultStatus = typeof SourceResultStatus[keyof typeof SourceResultStatus];
@@ -147,6 +159,7 @@ export const SourceResultStatus = {
   live: 'live',
   unavailable: 'unavailable',
   direct: 'direct',
+  blocked: 'blocked',
 } as const;
 
 export interface SourceResult {
