@@ -1,0 +1,30 @@
+/** Source-specific access decisions, based on ordinary public-page probes.
+ * An account is not permission to circumvent a challenge or crawler policy.
+ */
+export const accessProfiles: Record<string, { adapter: string; accessState: "ready" | "restricted" | "setup_required"; accessNote: string }> = {
+  arbeitnow: { adapter: "Arbeitnow public API", accessState: "ready", accessNote: "Public JSON feed; one-hour cache." },
+  remotive: { adapter: "Remotive public API", accessState: "ready", accessNote: "Public JSON feed; six-hour cache and publisher delay." },
+  jobicy: { adapter: "Jobicy public API", accessState: "ready", accessNote: "Public JSON feed; one-hour cache and publisher delay." },
+  reed: { adapter: "Reed search-page scraper", accessState: "ready", accessNote: "Custom server-rendered search parser; no jobseeker account needed. Reads at most two result pages and checks robots rules." },
+  jobsch: { adapter: "jobs.ch search-page scraper", accessState: "ready", accessNote: "Custom Swiss vacancy-card parser; no account needed. Reads at most two result pages and checks robots rules." },
+  jobup: { adapter: "jobup.ch search-page scraper", accessState: "ready", accessNote: "Custom Swiss vacancy-card parser; no account needed. Reads at most two result pages and checks robots rules." },
+  linkedin: { adapter: "LinkedIn — access restricted", accessState: "restricted", accessNote: "LinkedIn's crawler rules prohibit this automated search access. A personal account does not grant scraper permission; approved provider access is needed." },
+  indeed: { adapter: "Indeed — security check", accessState: "restricted", accessNote: "The public search returned HTTP 403 and a security-check page. Automation stops here; it does not bypass the challenge." },
+  glassdoor: { adapter: "Glassdoor — security check", accessState: "restricted", accessNote: "The public search returned HTTP 403 and a security page. Approved access is needed; creating an account alone does not resolve this." },
+  cvlibrary: { adapter: "CV-Library — access blocked", accessState: "restricted", accessNote: "The public search returned HTTP 403 (Blocked). Request a permitted data connection or use the board manually." },
+  monster: { adapter: "Monster — access blocked", accessState: "restricted", accessNote: "The public search returned HTTP 403. No challenge-bypass or logged-in scraper is active." },
+  apec: { adapter: "Apec — access blocked", accessState: "restricted", accessNote: "The public search returned HTTP 403. A permitted integration is needed." },
+  jobat: { adapter: "Jobat — security check", accessState: "restricted", accessNote: "The public search returned a Cloudflare challenge (HTTP 403). Human or approved provider access is required." },
+  francetravail: { adapter: "France Travail — official API needed", accessState: "restricted", accessNote: "The search page is readable but its robots rules disallow this crawler. Connect the official Offres d'emploi API with developer credentials; a candidate account is not an API credential." },
+  hellowork: { adapter: "HelloWork — crawler restricted", accessState: "restricted", accessNote: "Crawler rules disallow the search route. Approved data access is required instead of scraping it." },
+  welcome: { adapter: "Welcome to the Jungle — setup needed", accessState: "setup_required", accessNote: "The search is browser-driven and its query routes have crawler restrictions. No approved automated job connection is configured." },
+  stepstone: { adapter: "StepStone — connection needed", accessState: "setup_required", accessNote: "The public search timed out in the access check. A tested permitted adapter or provider connection is still needed; no automated login has been configured." },
+  totaljobs: { adapter: "Totaljobs — browser required", accessState: "setup_required", accessNote: "The public request returned a small script-only page with no listings. A permitted browser-based connection is not yet configured." },
+  irishjobs: { adapter: "IrishJobs — browser required", accessState: "setup_required", accessNote: "The public request returned a script-only page, not job records. A permitted browser connection is still needed." },
+  jobsie: { adapter: "Jobs.ie — browser required", accessState: "setup_required", accessNote: "The public request returned a script-only page, not job records. A permitted browser connection is still needed." },
+  nationale: { adapter: "Nationale Vacaturebank — consent gate", accessState: "setup_required", accessNote: "The search redirected to the DPG privacy-consent gate. User consent and a permitted browser session are needed; no consent is accepted automatically." },
+  intermediair: { adapter: "Intermediair — consent gate", accessState: "setup_required", accessNote: "The search redirected to the DPG privacy-consent gate. User consent and a permitted browser session are needed." },
+  werk: { adapter: "Werk.nl — connection needed", accessState: "setup_required", accessNote: "The public search request failed. No working API or browser adapter is configured." },
+  vdab: { adapter: "VDAB — official API needed", accessState: "setup_required", accessNote: "The public page is a browser application, not a listing feed. The documented VDAB Vacatures API needs an approved developer connection." },
+  eures: { adapter: "EURES — connection needed", accessState: "setup_required", accessNote: "The search returns a browser application rather than parseable job records. A tested data or permitted browser integration is still needed." },
+};

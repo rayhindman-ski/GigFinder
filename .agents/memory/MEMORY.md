@@ -1,0 +1,1 @@
+- [Crawler permission checks](crawler-permissions.md) — wildcard-heavy robots rules can be misread by Python's basic parser; use a standards-aware parser before approving a source.
